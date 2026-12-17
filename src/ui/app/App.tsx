@@ -5,14 +5,19 @@ import { UpdateToast } from '../components/UpdateToast.tsx';
 import { HomeScreen } from '../screens/home/HomeScreen.tsx';
 import { MarkersScreen } from '../screens/markers/MarkersScreen.tsx';
 import { PlayersScreen } from '../screens/players/PlayersScreen.tsx';
+import { NewSessionScreen } from '../screens/session/NewSessionScreen.tsx';
+import { PlayScreen } from '../screens/play/PlayScreen.tsx';
 import { SimScreen } from '../screens/sim/SimScreen.tsx';
 import { SettingsScreen } from '../screens/settings/SettingsScreen.tsx';
 import { usePlayers } from './stores/players.ts';
+import { useSession } from './stores/session.ts';
 import { useSettings } from './stores/settings.ts';
 
 const router = createBrowserRouter([
   { path: '/', element: <HomeScreen /> },
   { path: '/sim', element: <SimScreen /> },
+  { path: '/new', element: <NewSessionScreen /> },
+  { path: '/play', element: <PlayScreen /> },
   { path: '/players', element: <PlayersScreen /> },
   { path: '/settings', element: <SettingsScreen /> },
   { path: '/markers', element: <MarkersScreen /> },
@@ -22,10 +27,12 @@ const router = createBrowserRouter([
 export function App() {
   const loadSettings = useSettings((s) => s.load);
   const loadPlayers = usePlayers((s) => s.load);
+  const resume = useSession((s) => s.resume);
   useEffect(() => {
     void loadSettings();
     void loadPlayers();
-  }, [loadSettings, loadPlayers]);
+    void resume();
+  }, [loadSettings, loadPlayers, resume]);
   return (
     <>
       <RouterProvider router={router} />
