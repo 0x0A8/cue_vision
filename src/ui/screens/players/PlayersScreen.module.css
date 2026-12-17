@@ -1,0 +1,68 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  gap: 10px;
+  align-items: start;
+}
+.newRow {
+  display: flex;
+  gap: 8px;
+}
+.newRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.name {
+  flex: 1;
+  font-weight: 600;
+}
+.sigma {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+.empty {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.swatch[data-on] {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.error {
+  color: var(--danger);
+  font-size: 13px;
+  margin: 0;
+}

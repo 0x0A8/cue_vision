@@ -1,0 +1,96 @@
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 28vw, 310px);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+  gap: 8px;
+  padding: calc(6px + var(--safe-t)) calc(8px + var(--safe-r)) calc(6px + var(--safe-b))
+    calc(8px + var(--safe-l));
+  background: var(--bg);
+}
+.tableArea {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  min-width: 0;
+}
+.table {
+  position: relative;
+  min-height: 0;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.55));
+}
+.tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  overflow-x: auto;
+}
+.trayLabel {
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.trayEmpty {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+.trayBall {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.title {
+  font-family: var(--font-num);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  flex: 1;
+}
+.msg {
+  font-size: 13px;
+  margin: 0;
+  color: var(--text);
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.group {
+  display: grid;
+  gap: 4px;
+}
+.groupLabel {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.racks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.foot {
+  margin: auto 0 0;
+  font-size: 10px;
+  color: var(--text-faint);
+}

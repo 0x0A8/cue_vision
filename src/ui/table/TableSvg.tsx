@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type PointerEvent as ReactPointerEvent, type ReactNode, type Ref } from 'react';
 import {
   computeDiamonds,
   computePockets,
@@ -28,6 +28,11 @@ export interface TableSvgProps {
   /** Cloth colour override (e.g. sampled from the real table). */
   readonly felt?: string;
   readonly title?: string;
+  /** Makes balls draggable: called on pointer-down over a ball (with a finger-sized hit area). */
+  readonly onBallPointerDown?: (id: BallId, e: ReactPointerEvent<SVGElement>) => void;
+  readonly svgRef?: Ref<SVGSVGElement>;
+  /** Extra SVG content drawn above the balls, in SVG user units (use toSvg for table points). */
+  readonly children?: ReactNode;
 }
 
 /** Visual rail dimensions in mm (cosmetic only; physics uses the cushion nose lines). */
@@ -35,7 +40,16 @@ const CUSHION_MM = 52;
 const RAIL_MM = 150;
 const CORNER_RADIUS_MM = 46;
 
-export function TableSvg({ spec, balls, overlay, felt, title }: TableSvgProps) {
+export function TableSvg({
+  spec,
+  balls,
+  overlay,
+  felt,
+  title,
+  onBallPointerDown,
+  svgRef,
+  children,
+}: TableSvgProps) {
   const pockets = useMemo(() => computePockets(spec), [spec]);
   const diamonds = useMemo(() => computeDiamonds(spec), [spec]);
   const marks = tableLandmarks(spec);
@@ -48,6 +62,7 @@ export function TableSvg({ spec, balls, overlay, felt, title }: TableSvgProps) {
 
   return (
     <svg
+      ref={svgRef}
       className={styles.svg}
       viewBox={`${-outerX} ${-outerY} ${outerX * 2} ${outerY * 2}`}
       preserveAspectRatio="xMidYMid meet"
@@ -169,6 +184,25 @@ export function TableSvg({ spec, balls, overlay, felt, title }: TableSvgProps) {
           />
         );
       })}
+      {children}
+      {onBallPointerDown !== undefined &&
+        balls.map((b) => {
+          const s = toSvg(b);
+          return (
+            <circle
+              key={`hit-${b.id}`}
+              cx={s.x}
+              cy={s.y}
+              r={r * 1.9}
+              fill="transparent"
+              style={{ cursor: 'grab', touchAction: 'none' }}
+              data-hit={b.id}
+              onPointerDown={(e) => {
+                onBallPointerDown(b.id, e);
+              }}
+            />
+          );
+        })}
     </svg>
   );
 }

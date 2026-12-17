@@ -54,33 +54,45 @@
   filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
 }
 
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 6px;
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+}
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-m);
   background: var(--panel);
-  scrollbar-width: none;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
-.barLabel {
+.tile:active {
+  border-color: var(--cyan);
+}
+.tile[data-primary] {
+  border-color: color-mix(in oklab, var(--cyan) 55%, var(--hairline));
+  background: linear-gradient(180deg, rgba(34, 230, 255, 0.12), rgba(34, 230, 255, 0.03));
+}
+.tileLabel {
   font-family: var(--font-num);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-dim);
-  padding: 0 6px;
-  white-space: nowrap;
 }
-.chip {
-  white-space: nowrap;
-  font-size: 12px;
+.tile[data-primary] .tileLabel {
+  color: var(--cyan);
+}
+.tileHint {
+  font-size: 11px;
   color: var(--text-dim);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-s);
-  padding: 5px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .side {

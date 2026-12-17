@@ -45,3 +45,20 @@ export function ballColorGroup(id: BallId): BallColorGroup {
 export function isBallId(n: number): n is BallId {
   return Number.isInteger(n) && n >= 0 && n <= 15;
 }
+
+/** A ball position in table millimetres (centre at height R on the cloth). */
+export interface BallPos {
+  readonly id: BallId;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A ball as observed by vision (or placed in Sim Mode). confidence is 0..1. */
+export interface BallObs extends BallPos {
+  readonly confidence: number;
+}
+
+/** Balls on the table at a rest state. Pocketed balls are simply absent. */
+export interface TableState {
+  readonly balls: readonly BallObs[];
+}

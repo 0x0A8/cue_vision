@@ -1,0 +1,39 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.links {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.link {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border-radius: var(--radius-s);
+  background: var(--cyan);
+  color: #001318;
+  font-family: var(--font-num);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--text-dim);
+  display: grid;
+  gap: 4px;
+}
+.list b {
+  color: var(--text);
+}
+.diagram {
+  width: 100%;
+  height: auto;
+}
