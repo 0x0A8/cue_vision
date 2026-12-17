@@ -1,0 +1,31 @@
+.toast {
+  position: fixed;
+  right: calc(16px + var(--safe-r));
+  bottom: calc(16px + var(--safe-b));
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+}
+.primary,
+.ghost {
+  border: none;
+  border-radius: var(--radius-s);
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary {
+  background: var(--cyan);
+  color: #001318;
+}
+.ghost {
+  background: transparent;
+  color: var(--text-dim);
+}

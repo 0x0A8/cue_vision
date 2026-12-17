@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+coverage
+.vercel
+.env*
+!.env.example
+tools/synth/output
+public/vendor/opencv/
+*.log
+.DS_Store
+*.tsbuildinfo

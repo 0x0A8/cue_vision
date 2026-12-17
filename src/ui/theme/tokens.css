@@ -1,0 +1,66 @@
+:root {
+  /* Surfaces */
+  --bg: #07090c;
+  --bg-raise: #0b0f14;
+  --panel: rgba(13, 17, 22, 0.88);
+  --hairline: #1b232c;
+  --hairline-strong: #2a3540;
+
+  /* Text */
+  --text: #e8eef3;
+  --text-dim: #8796a5;
+  --text-faint: #56636f;
+
+  /* Accents */
+  --cyan: #22e6ff;
+  --cyan-soft: rgba(34, 230, 255, 0.18);
+  --magenta: #ff4fd8;
+  --success: #3ddc97;
+  --warning: #ffc857;
+  --danger: #ff5a5f;
+
+  /* Table */
+  --felt: #0f6b45;
+  --felt-dark: #0a4d32;
+  --cushion: #084029;
+  --wood-light: #6b3f22;
+  --wood-dark: #2e170a;
+  --pocket: #030405;
+  --diamond: #e9e2cf;
+
+  /* Ball colours */
+  --ball-white: #f4f1e8;
+  --ball-yellow: #f6c200;
+  --ball-blue: #1d4fb8;
+  --ball-red: #d6202a;
+  --ball-purple: #5a2d8c;
+  --ball-orange: #f26a1b;
+  --ball-green: #0f7a43;
+  --ball-maroon: #7a1f22;
+  --ball-black: #121212;
+
+  /* Type */
+  --font-num: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Geometry */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 280ms;
+
+  /* Safe areas (notches in landscape) */
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
