@@ -12,6 +12,7 @@ export const MENU: readonly MenuEntry[] = [
   { to: '/stats', label: 'Stats', hint: 'Pot %, shape, run-outs, head to head' },
   { to: '/review', label: 'Review', hint: 'Replay every shot, fix mistakes' },
   { to: '/players', label: 'Players', hint: 'Profiles, colours, aim precision' },
+  { to: '/calibrate', label: 'Calibrate', hint: 'Camera over the table, find the 4 markers' },
   { to: '/markers', label: 'Markers', hint: 'Print and place the 4 calibration cards' },
   { to: '/settings', label: 'Settings', hint: 'Table size, pockets, camera, backup' },
 ];
