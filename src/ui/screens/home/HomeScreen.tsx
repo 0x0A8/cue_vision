@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { createTableSpec } from '../../../engine/index.ts';
+import { Link } from 'react-router';
 import { runDeviceChecks, type DeviceCheck } from '../../app/deviceChecks.ts';
 import { useSystemStore, type VisionStatus } from '../../app/stores/system.ts';
+import { useSettings } from '../../app/stores/settings.ts';
 import { startVision } from '../../app/vision.ts';
 import { Panel } from '../../components/Panel.tsx';
 import { StatusRow } from '../../components/StatusRow.tsx';
 import { TableSvg } from '../../table/TableSvg.tsx';
+import { MENU } from './menu.ts';
 import { previewLayout } from './previewLayout.ts';
 import styles from './HomeScreen.module.css';
 
 const RAD = 180 / Math.PI;
 
 export function HomeScreen() {
-  const spec = useMemo(() => createTableSpec('9ft'), []);
+  const spec = useSettings((st) => st.table);
   const { balls, overlay, geometry } = useMemo(() => previewLayout(spec), [spec]);
   const visionStatus = useSystemStore((s) => s.vision);
   const [checks, setChecks] = useState<DeviceCheck[]>([]);
@@ -39,18 +41,24 @@ export function HomeScreen() {
         <header className={styles.brand}>
           <span className={styles.brandDot} />
           <span className={styles.wordmark}>CUE VISION</span>
-          <span className={styles.tag}>Renderer preview</span>
+          <span className={styles.tag}>On-device · offline</span>
         </header>
         <div className={styles.table}>
           <TableSvg spec={spec} balls={balls} overlay={overlay} title="Table renderer preview" />
         </div>
-        {/* TODO(stub:T-001): replace the roadmap strip with navigation once Sim Mode lands. */}
-        <footer className={styles.bar}>
-          <span className={styles.barLabel}>Next up</span>
-          <span className={styles.chip}>Phase 1 · Sim Mode + shot engine</span>
-          <span className={styles.chip}>Phase 2 · Calibration</span>
-          <span className={styles.chip}>Phase 3 · Ball detection</span>
-        </footer>
+        <nav className={styles.menu}>
+          {MENU.map((m) => (
+            <Link
+              key={m.to}
+              to={m.to}
+              className={styles.tile}
+              data-primary={m.primary === true ? '' : undefined}
+            >
+              <span className={styles.tileLabel}>{m.label}</span>
+              <span className={styles.tileHint}>{m.hint}</span>
+            </Link>
+          ))}
+        </nav>
       </main>
       <aside className={styles.side}>
         <Panel title="Shot geometry" accent>

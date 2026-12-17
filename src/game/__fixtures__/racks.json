@@ -1,0 +1,167 @@
+[
+  {
+    "name": "singles full rack: break, open table, groups, miss, scratch, ball in hand, win by 8",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "steps": [
+      { "pot": [3, 10] },
+      { "pot": [1] },
+      { "pot": [] },
+      { "pot": [9] },
+      { "pot": [0] },
+      { "pot": [2] },
+      { "pot": [4, 5] },
+      { "pot": [6] },
+      { "pot": [7] },
+      { "pot": [8] }
+    ],
+    "expect": {
+      "shooters": ["A", "A", "A", "B", "B", "A", "A", "A", "A", "A"],
+      "turnIndex": [0, 0, 0, 1, 1, 2, 2, 2, 2, 2],
+      "made": [true, true, false, true, false, true, true, true, true, true],
+      "continued": [true, true, false, true, false, true, true, true, true, false],
+      "endReason": "eightMade",
+      "winnerIds": ["A"],
+      "groupByPlayer": { "A": "solids", "B": "stripes" }
+    }
+  },
+  {
+    "name": "early 8 loses",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "steps": [{ "pot": [1] }, { "pot": [2] }, { "pot": [8] }],
+    "expect": {
+      "shooters": ["A", "A", "A"],
+      "made": [true, true, false],
+      "continued": [true, true, false],
+      "endReason": "earlyEight",
+      "winnerIds": ["B"],
+      "groupByPlayer": { "A": "solids", "B": "stripes" }
+    }
+  },
+  {
+    "name": "8 on the same shot as the last group ball loses",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "steps": [{ "pot": [9] }, { "pot": [1, 2, 3, 4, 5, 6] }, { "pot": [7, 8] }],
+    "expect": {
+      "shooters": ["A", "A", "A"],
+      "made": [true, true, true],
+      "continued": [true, true, false],
+      "endReason": "earlyEight",
+      "winnerIds": ["B"]
+    }
+  },
+  {
+    "name": "scratch on the 8 loses",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "steps": [{ "pot": [] }, { "pot": [9, 10, 11, 12, 13, 14, 15] }, { "pot": [8, 0] }],
+    "expect": {
+      "shooters": ["A", "B", "B"],
+      "made": [false, true, false],
+      "continued": [false, true, false],
+      "endReason": "scratchOnEight",
+      "winnerIds": ["A"],
+      "groupByPlayer": { "A": "solids", "B": "stripes" }
+    }
+  },
+  {
+    "name": "8 off the table early is treated as pocketed (early 8)",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "B",
+    "steps": [{ "pot": [] }, { "pot": [8] }],
+    "expect": {
+      "shooters": ["B", "A"],
+      "made": [false, false],
+      "continued": [false, false],
+      "endReason": "earlyEight",
+      "winnerIds": ["B"]
+    }
+  },
+  {
+    "name": "8 marked off the table loses even when legal",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "steps": [
+      { "pot": [1] },
+      { "pot": [2, 3, 4, 5, 6, 7] },
+      { "pot": [8], "corrections": [{ "type": "eightOffTable", "value": true }] }
+    ],
+    "expect": {
+      "shooters": ["A", "A", "A"],
+      "made": [true, true, false],
+      "continued": [true, true, false],
+      "endReason": "eightOffTable",
+      "winnerIds": ["B"]
+    }
+  },
+  {
+    "name": "both groups on an open table: stays open (WPA)",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "steps": [{ "pot": [] }, { "pot": [1, 2, 9] }, { "pot": [10] }],
+    "expect": {
+      "shooters": ["A", "B", "B"],
+      "made": [false, true, true],
+      "continued": [false, true, true],
+      "endReason": null,
+      "winnerIds": [],
+      "groupByPlayer": { "A": "solids", "B": "stripes" }
+    }
+  },
+  {
+    "name": "both groups on an open table: majority option assigns",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "rules": { "openTableBothGroups": "majority" },
+    "steps": [{ "pot": [] }, { "pot": [1, 2, 9] }],
+    "expect": {
+      "shooters": ["A", "B"],
+      "made": [false, true],
+      "continued": [false, true],
+      "endReason": null,
+      "winnerIds": [],
+      "groupByPlayer": { "A": "stripes", "B": "solids" }
+    }
+  },
+  {
+    "name": "break assigns option",
+    "format": "singles",
+    "playerIds": ["A", "B"],
+    "breakerId": "A",
+    "rules": { "breakAssigns": true },
+    "steps": [{ "pot": [12] }],
+    "expect": {
+      "shooters": ["A"],
+      "made": [true],
+      "continued": [true],
+      "endReason": null,
+      "winnerIds": [],
+      "groupByPlayer": { "A": "stripes", "B": "solids" }
+    }
+  },
+  {
+    "name": "solo: always continues, cleared rack ends",
+    "format": "solo",
+    "playerIds": ["A"],
+    "breakerId": "A",
+    "start": [0, 3, 8, 11],
+    "steps": [{ "pot": [] }, { "pot": [8] }, { "pot": [0] }, { "pot": [3, 11] }],
+    "expect": {
+      "shooters": ["A", "A", "A", "A"],
+      "made": [false, true, false, true],
+      "continued": [true, true, true, false],
+      "endReason": "soloCleared",
+      "winnerIds": ["A"]
+    }
+  }
+]

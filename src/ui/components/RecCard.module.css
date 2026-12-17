@@ -1,0 +1,64 @@
+.card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in oklab, var(--cyan) 35%, var(--hairline));
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  transition: opacity var(--dur-fast);
+}
+.card[data-pending] {
+  opacity: 0.6;
+}
+.bigRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.big {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cyan);
+}
+.target {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+}
+.fact {
+  display: grid;
+}
+.factLabel {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.factValue {
+  font-size: 17px;
+  text-transform: capitalize;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: capitalize;
+}
+.reason {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: 0;
+}
+.none {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin: 0;
+}

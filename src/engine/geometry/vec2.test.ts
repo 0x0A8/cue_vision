@@ -8,6 +8,7 @@ import {
   length,
   normalize,
   perp,
+  rotate,
   scale,
   sub,
   vec,
@@ -37,5 +38,13 @@ describe('vec2', () => {
     expect(angleBetween(vec(0.1, 0.1), vec(0.1, 0.1))).toBe(0);
     expect(angleBetween(vec(1, 0), vec(1, 1e-9))).toBeCloseTo(1e-9, 15);
     expect(angleBetween(vec(1e8, 1), vec(1e8, 1))).toBe(0);
+  });
+});
+
+describe('rotate', () => {
+  it('rotates counter-clockwise', () => {
+    const r = rotate({ x: 1, y: 0 }, Math.PI / 2);
+    expect(r.x).toBeCloseTo(0);
+    expect(r.y).toBeCloseTo(1);
   });
 });

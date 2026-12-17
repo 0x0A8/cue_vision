@@ -24,3 +24,10 @@ export const perp = (a: Vec2): Vec2 => ({ x: -a.y, y: a.x });
 export function angleBetween(a: Vec2, b: Vec2): number {
   return Math.atan2(Math.abs(cross(a, b)), dot(a, b));
 }
+
+/** Rotate counter-clockwise by `angle` radians. */
+export function rotate(a: Vec2, angle: number): Vec2 {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  return { x: a.x * c - a.y * s, y: a.x * s + a.y * c };
+}
