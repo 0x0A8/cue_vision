@@ -264,12 +264,13 @@ interface TraceStats {
   readonly hiddenBy: Int32Array;
 }
 
-interface Tracer {
+export interface Tracer {
   sample(u: number, v: number, out: Float64Array, stats: boolean): number;
   readonly stats: TraceStats;
 }
 
-function createTracer(scene: SynthScene): Tracer {
+/** Ray tracer for one scene; `sample(u, v)` traces the pixel centre at integer (u, v). */
+export function createTracer(scene: SynthScene): Tracer {
   const { K, pose } = scene.camera;
   const W = K.width;
   const H = K.height;

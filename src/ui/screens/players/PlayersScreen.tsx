@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
+import { loadHistory } from '../../../data/repos/history.ts';
 import { PLAYER_COLORS, type PlayerProfile } from '../../../data/types.ts';
+import { Sparkline } from '../../components/Sparkline.tsx';
+import { sigmaHistory } from './sigmaHistory.ts';
 import { usePlayers } from '../../app/stores/players.ts';
 import { Panel } from '../../components/Panel.tsx';
 import {
@@ -10,6 +13,7 @@ import {
   Screen,
   ScreenHeader,
   Scroll,
+  Segmented,
   Sheet,
   TextInput,
 } from '../../kit/index.tsx';
@@ -108,6 +112,13 @@ function EditPlayer({ player, onClose }: { player: PlayerProfile; onClose: () =>
   const { update, archive, merge, players } = usePlayers();
   const [name, setName] = useState(player.name);
   const [sigma, setSigma] = useState(player.sigmaAimDeg);
+  const [sigmaSource, setSigmaSource] = useState(player.sigmaSource);
+  const [history, setHistory] = useState<number[]>([]);
+  useEffect(() => {
+    void loadHistory().then((h) => {
+      setHistory(sigmaHistory(h.shots, player.id));
+    });
+  }, [player.id]);
   const [color, setColor] = useState(player.color);
   const [mergeInto, setMergeInto] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -138,13 +149,38 @@ function EditPlayer({ player, onClose }: { player: PlayerProfile; onClose: () =>
         </div>
       </Field>
       <Field label="Aim precision σ (degrees). Lower = more accurate. Default 1.0°.">
-        <NumberInput value={sigma} min={0.1} max={5} step={0.05} onChange={setSigma} />
+        <NumberInput
+          value={sigma}
+          min={0.1}
+          max={5}
+          step={0.05}
+          onChange={(v) => {
+            setSigma(v);
+            setSigmaSource('manual');
+          }}
+        />
+      </Field>
+      {history.length >= 2 && (
+        <Field label={`σ history · ${history.slice(-5).map((v) => v.toFixed(2)).join(' → ')}°`}>
+          <Sparkline values={history} color={player.color} />
+        </Field>
+      )}
+      <Field label="σ source">
+        <Segmented
+          label="σ source"
+          value={sigmaSource}
+          options={[
+            { value: 'auto', label: 'Auto from tracked shots' },
+            { value: 'manual', label: 'Locked' },
+          ]}
+          onChange={setSigmaSource}
+        />
       </Field>
       {error !== null && <p className={s.error}>{error}</p>}
       <Button
         variant="primary"
         onClick={() =>
-          run(update(player.id, { name, color, sigmaAimDeg: sigma, sigmaSource: 'manual' }))
+          run(update(player.id, { name, color, sigmaAimDeg: sigma, sigmaSource }))
         }
       >
         Save

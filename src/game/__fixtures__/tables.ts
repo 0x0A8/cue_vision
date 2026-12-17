@@ -1,4 +1,5 @@
 /** Concise TableState / ShotObservation builders for game-layer tests. */
+import type { AimMeasurement } from '../../engine/records.ts';
 import type { BallId, TableState } from '../../engine/types.ts';
 import type { RulesConfig } from '../rules/config.ts';
 import { WPA_RULES } from '../rules/config.ts';
@@ -30,6 +31,7 @@ export interface Step {
   readonly reappear?: readonly BallId[];
   readonly corrections?: readonly Correction[];
   readonly firstContact?: BallId | null;
+  readonly aim?: AimMeasurement | null;
 }
 
 /**
@@ -53,6 +55,7 @@ export function play(
       after: table(after),
       corrections: step.corrections ?? [],
       ...(step.firstContact !== undefined ? { firstContactBallId: step.firstContact } : {}),
+      ...(step.aim !== undefined ? { aim: step.aim } : {}),
     };
     const back = [...(after.includes(0) ? [] : [0 as BallId]), ...(step.reappear ?? [])];
     current = [...after, ...back].sort((a, b) => a - b);

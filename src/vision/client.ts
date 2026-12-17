@@ -3,11 +3,14 @@ import type {
   CalibrationResult,
   CvCapabilities,
   FrameImage,
+  LiveFrameResult,
+  LiveOptions,
   StoredCalibration,
   VerificationResult,
   VisionCommand,
   VisionEvent,
 } from './protocol.ts';
+import type { BallId, TableState } from '../engine/types.ts';
 import { OPENCV_PATH } from './cv/version.ts';
 
 export interface VisionReady {
@@ -116,6 +119,25 @@ export class VisionClient {
     const ev = await this.request({ type: 'verify', image }, transferOf(image));
     if (ev.type !== 'verification') throw new Error(`unexpected reply ${ev.type}`);
     return ev.result;
+  }
+
+  async startLive(options: LiveOptions): Promise<void> {
+    await this.request({ type: 'startLive', options });
+  }
+
+  async setLivePrior(prior: TableState | null, offTable: readonly BallId[]): Promise<void> {
+    await this.request({ type: 'setLivePrior', prior, offTable });
+  }
+
+  /** Send one live frame. An ImageBitmap is transferred (unusable afterwards). */
+  async liveFrame(image: FrameImage, timestamp: number): Promise<LiveFrameResult> {
+    const ev = await this.request({ type: 'liveFrame', image, timestamp }, transferOf(image));
+    if (ev.type !== 'live') throw new Error(`unexpected reply ${ev.type}`);
+    return ev.result;
+  }
+
+  async stopLive(): Promise<void> {
+    await this.request({ type: 'stopLive' });
   }
 
   terminate(): void {

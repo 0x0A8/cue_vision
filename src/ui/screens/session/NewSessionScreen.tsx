@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { rackedState, type GameFormat, type PlayerId } from '../../../engine/index.ts';
 import {
   allowedFormats,
@@ -10,6 +10,8 @@ import {
   type RotationRule,
   type SessionSetup,
 } from '../../../game/index.ts';
+import { latestCalibration } from '../../../data/repos/calibrations.ts';
+import { isStoredCalibration } from '../../app/calibration.ts';
 import { usePlayers } from '../../app/stores/players.ts';
 import { useSession, type SessionSource } from '../../app/stores/session.ts';
 import { useSettings } from '../../app/stores/settings.ts';
@@ -46,8 +48,15 @@ export function NewSessionScreen() {
   const [breakRule, setBreakRule] = useState<BreakRule>('alternate');
   const [breaker, setBreaker] = useState<PlayerId | null>(null);
   const [spinning, setSpinning] = useState<PlayerId | null>(null);
-  // Camera input arrives with ball detection (phase 3); until then sessions are fed by drag and drop.
-  const source: SessionSource = 'sim';
+  // Camera when a calibration exists (the user can still pick drag and drop).
+  const [calibrated, setCalibrated] = useState<boolean | null>(null);
+  const [sourcePick, setSourcePick] = useState<SessionSource | null>(null);
+  const source: SessionSource = sourcePick ?? (calibrated === true ? 'camera' : 'sim');
+  useEffect(() => {
+    void latestCalibration().then((rec) => {
+      setCalibrated(rec !== undefined && isStoredCalibration(rec.data));
+    });
+  }, []);
   const timers = useRef<number[]>([]);
 
   useEffect(
@@ -129,6 +138,7 @@ export function NewSessionScreen() {
 
   const go = (): void => {
     if (setup === null || errors.length > 0) return;
+    if (source === 'camera' && calibrated !== true) return;
     const real = setupFor(crypto.randomUUID(), Date.now());
     if (real === null) return;
     start(real, source, rackedState(table));
@@ -140,7 +150,15 @@ export function NewSessionScreen() {
       <ScreenHeader
         title="New session"
         right={
-          <Button variant="primary" disabled={errors.length > 0 || spinning !== null} onClick={go}>
+          <Button
+            variant="primary"
+            disabled={
+              errors.length > 0 ||
+              spinning !== null ||
+              (source === 'camera' && calibrated !== true)
+            }
+            onClick={go}
+          >
             Start
           </Button>
         }
@@ -188,6 +206,31 @@ export function NewSessionScreen() {
                 Add
               </Button>
             </form>
+          </Panel>
+
+          <Panel title="Input">
+            <Segmented
+              label="Input"
+              value={source}
+              options={[
+                { value: 'camera', label: 'Camera' },
+                { value: 'sim', label: 'Drag and drop' },
+              ]}
+              onChange={setSourcePick}
+            />
+            <p className={s.hint}>
+              {source === 'camera'
+                ? calibrated === true
+                  ? 'The camera tracks the balls and records each shot when the table settles.'
+                  : 'Camera input needs a calibration first.'
+                : 'Record each shot by dragging balls on the table.'}
+              {source === 'camera' && calibrated !== true && (
+                <>
+                  {' '}
+                  <Link to="/calibrate">Calibrate</Link>
+                </>
+              )}
+            </p>
           </Panel>
 
           <Panel title="Format">

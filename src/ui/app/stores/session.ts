@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { BallId, PlayerId, TableState } from '../../../engine/index.ts';
+import type { AimMeasurement, BallId, PlayerId, TableState } from '../../../engine/index.ts';
 import {
   applyCorrection,
   confirmRack,
@@ -16,8 +16,16 @@ import {
   type SessionSetup,
 } from '../../../game/index.ts';
 import { loadOpenSession, saveSession } from '../../../data/repos/sessions.ts';
+import { refreshAutoSigmas } from '../../../data/repos/sigma.ts';
+import { usePlayers } from './players.ts';
 
 export type SessionSource = 'camera' | 'sim';
+
+/** Phase 6 measurements for one shot (absent fields = not measured). */
+export interface ShotTrackingInput {
+  readonly firstContactBallId?: BallId | null;
+  readonly aim?: AimMeasurement | null;
+}
 
 interface SessionState {
   readonly session: Session | null;
@@ -28,7 +36,7 @@ interface SessionState {
   resume(): Promise<void>;
   start(setup: SessionSetup, source: SessionSource, racked: TableState): void;
   /** A new rest state after a shot: records the observation (before = previous rest). */
-  observe(after: TableState, firstContactBallId?: BallId | null): void;
+  observe(after: TableState, tracking?: ShotTrackingInput): void;
   /** Replace the rest state without recording a shot (ball in hand placement, re-read). */
   setRest(rest: TableState): void;
   correct(rackId: string, observationId: string, c: Correction): void;
@@ -45,13 +53,13 @@ function lastAfter(session: Session): TableState | null {
 }
 
 export const useSession = create<SessionState>()((set, get) => {
-  const persist = (): void => {
+  const persist = (): Promise<void> => {
     const { session, source, rest } = get();
-    if (session !== null) void saveSession(session, { source, rest });
+    return session !== null ? saveSession(session, { source, rest }) : Promise.resolve();
   };
   const commit = (session: Session, rest?: TableState | null): void => {
     set(rest === undefined ? { session } : { session, rest });
-    persist();
+    void persist();
   };
   return {
     session: null,
@@ -77,7 +85,7 @@ export const useSession = create<SessionState>()((set, get) => {
       set({ source });
       commit(s, racked);
     },
-    observe: (after, firstContactBallId) => {
+    observe: (after, tracking) => {
       const { session, rest } = get();
       if (session === null || rest === null) return;
       const s = recordObservation(session, {
@@ -86,13 +94,22 @@ export const useSession = create<SessionState>()((set, get) => {
         before: rest,
         after,
         corrections: [],
-        ...(firstContactBallId !== undefined ? { firstContactBallId } : {}),
+        ...(tracking?.firstContactBallId !== undefined
+          ? { firstContactBallId: tracking.firstContactBallId }
+          : {}),
+        ...(tracking?.aim !== undefined ? { aim: tracking.aim } : {}),
       });
       commit(s, after);
+      if (tracking?.aim != null) {
+        // A tracked shot: re-estimate automatic σ once the shot is stored.
+        void persist()
+          .then(refreshAutoSigmas)
+          .then((n) => (n > 0 ? usePlayers.getState().load() : undefined));
+      }
     },
     setRest: (rest) => {
       set({ rest });
-      persist();
+      void persist();
     },
     correct: (rackId, observationId, c) => {
       const { session } = get();

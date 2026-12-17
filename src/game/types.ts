@@ -3,6 +3,7 @@
  * rack state (docs/SPEC.md §8-§10). All data is plain, readonly and JSON-serialisable.
  */
 import type {
+  AimMeasurement,
   FoulKind,
   GameEndReason,
   GameFacts,
@@ -98,6 +99,8 @@ export interface ShotObservation {
   readonly after: TableState;
   /** Phase 6: first ball the cue ball touched. Absent = unknown, null = no contact. */
   readonly firstContactBallId?: BallId | null;
+  /** Phase 6: object-ball direction / aim error from motion tracking (absent = not measured). */
+  readonly aim?: AimMeasurement | null;
   readonly corrections: readonly Correction[];
 }
 
