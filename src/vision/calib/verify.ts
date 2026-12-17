@@ -2,7 +2,7 @@
  * Re-verification and "camera bumped" detection (SPEC §6.3). Pure: given the stored
  * calibration and fresh marker detections, decide ok / moved (re-solve) / bumped.
  */
-import { markerCorners3D, type MarkerId } from '../../engine/table/markers.ts';
+import { markerCorners3D } from '../../engine/table/markers.ts';
 import { hfovDeg } from '../rectify/cameraModel.ts';
 import { reprojectionErrors, rmsOf, type Observation } from './refine.ts';
 import { detectionCentre, solveCalibration } from './solve.ts';
@@ -44,7 +44,7 @@ export function verifyCalibration(
     const d = detections.find((x) => x.id === fit.id);
     if (!d) continue;
     found++;
-    const cs = markerCorners3D(stored.tableSpec, stored.markerLayout, fit.slot as MarkerId, fit.k);
+    const cs = markerCorners3D(stored.tableSpec, stored.markerLayout, fit.slot, fit.k);
     cs.forEach((X, j) => {
       const c = d.corners[j];
       if (c) obs.push({ X, u: c.u, v: c.v });

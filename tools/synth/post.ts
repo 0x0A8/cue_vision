@@ -66,9 +66,9 @@ export function applyPost(
       const r2 = ((x - K.cx) ** 2 + (y - K.cy) ** 2) / diag2;
       const g = exposure * (1 - vig * r2);
       const i = (y * w + x) * 3;
-      lin[i] = (lin[i] as number) * g * (wb[0] as number);
-      lin[i + 1] = (lin[i + 1] as number) * g * (wb[1] as number);
-      lin[i + 2] = (lin[i + 2] as number) * g * (wb[2] as number);
+      lin[i] = (lin[i] as number) * g * (wb[0]);
+      lin[i + 1] = (lin[i + 1] as number) * g * (wb[1]);
+      lin[i + 2] = (lin[i + 2] as number) * g * (wb[2]);
     }
   }
   const blurred = clean ? lin : gaussianBlur(lin, w, h, 3, post.blurSigma);

@@ -1,5 +1,5 @@
 /** Table outline, pockets and expected marker corners reprojected into the camera image. */
-import { markerCorners3D, type MarkerId, type MarkerLayout } from '../../engine/table/markers.ts';
+import { markerCorners3D, type MarkerLayout } from '../../engine/table/markers.ts';
 import { computePockets, type PocketId } from '../../engine/table/pockets.ts';
 import type { TableSpec } from '../../engine/table/spec.ts';
 import { project, v3, type Intrinsics, type Pixel, type Pose } from '../rectify/cameraModel.ts';
@@ -54,7 +54,7 @@ export function projectOverlay(
   }));
   const markers = fits.map((f) => ({
     id: f.id,
-    corners: markerCorners3D(table, layout, f.slot as MarkerId, f.k).map((c) => project(K, pose, c)),
+    corners: markerCorners3D(table, layout, f.slot, f.k).map((c) => project(K, pose, c)),
   }));
   return {
     outline,

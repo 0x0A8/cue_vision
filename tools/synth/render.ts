@@ -616,6 +616,7 @@ function createTracer(scene: SynthScene): Tracer {
     tryFaceX(-hx - rw, -1, FLOOR_Z, top, hy + rw, M_OUTER);
     tryFaceY(hy + rw, 1, FLOOR_Z, top, hx + rw, M_OUTER);
     tryFaceY(-hy - rw, -1, FLOOR_Z, top, hx + rw, M_OUTER);
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- set by the tryFace* closures
     if (!found) return false;
     if (hMat !== M_FLOOR && hMat !== M_OUTER && inHole(hX, hY)) {
       hMat = M_POCKET;
@@ -809,7 +810,7 @@ function createTracer(scene: SynthScene): Tracer {
     let dr = 0;
     let dg = 0;
     let db = 0;
-    let spec = 0;
+    let spec: number;
     let sr2 = 0;
     let sg2 = 0;
     let sb2 = 0;

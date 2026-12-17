@@ -3,7 +3,7 @@ import type { BallId } from '../../src/engine/types.ts';
 import { VisionSession, type RectifiedImage } from '../../src/vision/session.ts';
 import { rectToTable, tableToRect, rectifiedGeometry } from '../../src/vision/rectify/lut.ts';
 import { buildSilhouetteGrid, sampleSilhouette } from '../../src/vision/rectify/silhouette.ts';
-import { cameraCentre, type Intrinsics, type Pose } from '../../src/vision/rectify/cameraModel.ts';
+import { cameraCentre } from '../../src/vision/rectify/cameraModel.ts';
 import type { StoredCalibration } from '../../src/vision/calib/types.ts';
 import { OUTPUT_DIR, formatTable, mergeMetrics } from './metrics.ts';
 import { writePng } from './png.ts';
@@ -106,8 +106,8 @@ function checkScene(name: string, scene: SynthScene, model: 'truth' | 'calibrate
       version: 1,
       tableSpec: scene.table,
       markerLayout: scene.layout,
-      intrinsics: frame.truth.intrinsics as Intrinsics,
-      pose: frame.truth.pose as Pose,
+      intrinsics: frame.truth.intrinsics,
+      pose: frame.truth.pose,
       rms: 0,
       referenceMarkers: [],
       markers: [],

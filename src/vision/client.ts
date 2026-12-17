@@ -57,7 +57,7 @@ export class VisionClient {
           reject(new Error(ev.message));
           return;
         }
-        if ('requestId' in ev && ev.requestId !== undefined) {
+        if ('requestId' in ev) {
           const p = this.pending.get(ev.requestId);
           if (!p) return;
           this.pending.delete(ev.requestId);
