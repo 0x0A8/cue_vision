@@ -142,13 +142,23 @@ interface TableSpec { size: TableSizeId; length: number; width: number; ballRadi
 
 ## 5. Physical setup
 
-### 5.1 Markers
-- Four ArUco markers, DICT_4X4_50, IDs 0-3, 60 mm black square (plus a printed white quiet-zone border ≥ 8 mm).
-- **Default placement** (configurable per marker): on the **long-rail tops**, near each corner. The marker centre sits `along = 120 mm` in from the end cushion line and `out = 90 mm` outward from the long cushion nose line. In table coordinates the centres are (±(L/2 − 120), ±(W/2 + 90), h_m).
-- IDs go counter-clockwise seen from above: **0 = head-left, 1 = foot-left, 2 = foot-right, 3 = head-right**, where "left" is the y < 0 side when standing at the head end.
-- **Orientation-free:** the user never has to rotate a marker a particular way. The solver first runs PnP on the 4 marker centres, then picks each marker's 90° rotation that minimises reprojection error, then refines on all 16 corners.
-- **Mirrored placement detection:** if the best pose puts the camera below the table, or the residual stays high under every assignment, Calibrate reports "markers 1 and 3 look swapped".
-- The printable page (`/markers`, print CSS at true scale) shows a 100 mm scale bar ("measure this to check your printer is at 100%"), cut lines, and a placement diagram with the two offsets.
+### 5.1 Markers: placed by reference points, no tape measure
+- Four ArUco markers, DICT_4X4_50, IDs 0-3, 60 mm black square, each printed on a 76 mm card (8 mm white quiet zone). Each card has **alignment ticks**: a short line at the midpoint of all four edges, and a dashed crosshair through the quiet zone.
+- **Placement rule: one marker centred on the first diamond (sight) from each corner, on the long rails.** Line the four edge ticks up with the diamond so it sits under the card's centre. Hold the card down with a loop of painter's tape underneath.
+- **Why diamonds:** they are the only standardised reference points on a table that sit outside the playing surface. Under the WPA equipment spec, long-rail sights divide the distance between the corner-pocket centre points (where the cushion nose lines meet) into eighths, and sight centres sit 3 11/16 in (93.6 mm) behind the cushion nose. So the first diamond from each corner is at (±3L/8, ±(W/2 + 93.6)) on every regulation table. The four markers then span 75% of the length and the full width, which is good geometry for pose estimation, and they are out of the way of most bridges and pocket reaches.
+- **IDs**, standing at the **head end** (where you break from) and looking down the table:
+  - 0 = left rail, nearest you
+  - 1 = left rail, far end
+  - 2 = right rail, far end
+  - 3 = right rail, nearest you
+
+  The cards say this in words with a small table diagram, so nothing needs measuring.
+- **Orientation-free:** cards can be rotated any way. The solver runs PnP on the 4 centres, picks each marker's 90° rotation that minimises reprojection error, then refines on all 16 corners.
+- **Mistake detection:**
+  - If the pose puts the camera below the table, or the residual stays high under every assignment, Calibrate says which markers look swapped.
+  - If a marker's position fits ½ diamond off, Calibrate says "marker 2 looks one diamond too far along the rail".
+- **Non-standard tables** (bar boxes with odd diamond spacing, or no diamonds): Settings → Markers offers alternative reference presets, each described by a physical landmark. Examples: "card corner touching the corner-pocket jaw point, card edge along the cushion". Phase 3 refines the marker positions automatically by fitting the detected cushion lines and pocket jaws, which also corrects small placement errors and the unknown rail-top height h_m (default 38 mm).
+- **Printable page** (`/markers`, true-scale print CSS): a 100 mm check bar ("if this isn't 10 cm, set your printer to 100% / Actual size"), cut lines, alignment ticks, and the placement diagram.
 
 ### 5.2 Camera
 - **Overhead** (preferred): phone clamped above the table centre, camera looking down. Geometry check: to see a 9 ft table plus rails (≈2.9 m) at the main 1× lens (≈66° horizontal FOV in 16:9 video), the camera must sit about **2.2 m above the cloth**. That is usually *above* typical lamp heights (0.9-1.1 m). Hanging from the lamp therefore usually requires the **0.5× ultra-wide** lens (≈105°). That lens has significant barrel distortion, so the camera model includes radial distortion (§6.2). The Calibrate screen offers a lens picker (via `enumerateDevices` labels) and shows table coverage live.
@@ -378,10 +388,10 @@ A rack is `RackSetup` plus an ordered list of `ShotObservation { before: TableSt
   - Otherwise: made and no foul.
   - Solo: always continues.
 
-### 9.3 8-ball rules (configurable `RulesConfig`; defaults follow WPA-style "any pocket")
+### 9.3 8-ball rules (WPA World Standard, adapted for no called shots; variants in `RulesConfig`)
 - **Break:** the first shot of a rack.
-  - Scratch on the break gives ball in hand (anywhere, or behind the head string if configured).
-  - 8 on the break: `reRack` (default) or `win` or `respot`. With a scratch it is `reRack` or `loss`.
+  - Scratch on the break gives the opponent ball in hand behind the head string (WPA). After any other foul, ball in hand is anywhere.
+  - 8 on the break (WPA): the breaker re-racks and breaks again (default) or spots the 8 and continues (`respot`). With a scratch, the opponent chooses: re-rack, or spot the 8 and take ball in hand behind the head string. The app defaults to re-rack, and the Next rack card offers the alternative.
   - The table is open after the break regardless of balls made (WPA). Option `breakAssigns`.
 - **Open table:** the first shot pocketing only one group's balls assigns that group to the shooter. If both groups are pocketed on one open-table shot, the table stays open (default; option `majority`).
 - **8-ball:** legal only if the shooter's group was cleared *before* the shot. Pocketing it then without a foul wins.
@@ -503,7 +513,7 @@ settings:     key
 ### 12.3 Screens
 - **Home:** resume session, new session, sim mode, stats, players, settings; calibration status chip.
 - **New Session:** player count stepper (1-8) → format choice (if 4) → player pickers (existing or new inline) → rotation rule → first breaker (pick / random animation) → break rule → Calibrate (if needed) → Live.
-- **Calibrate:** live camera with marker overlays (ID, corners, reprojection), table outline reprojected, lens picker, health checklist, "Print markers" link, marker-offset fields.
+- **Calibrate:** live camera with marker overlays (ID, corners, reprojection), table outline reprojected, lens picker, health checklist, "Print markers" link, placement guide (diagram that highlights any marker not found or looking misplaced).
 - **Live:** §12.2.
 - **Sim Mode:**
   - Same Live UI, but the table is fed by drag-and-drop instead of the camera, and the session setup is identical.
@@ -513,7 +523,7 @@ settings:     key
 - **Review:** per rack, a timeline scrubber; each step replays before→after with the animation, its metrics (made, shape quality, recommendation vs outcome, σ) and a Correct button.
 - **Stats:** filter bar, the seven cards (big number, sparkline, one-line explanation, info sheet with formula, n=), the shape heatmap, the head-to-head view.
 - **Players:** profile list, detail page with a σ history chart.
-- **Settings:** table size/custom dimensions, pocket widths, marker offsets/heights, camera lens + HFOV override, px/mm, settle time, rules config, σ per player, data export/import, about/privacy.
+- **Settings:** table size/custom dimensions, pocket widths, marker reference preset (first diamond / alternatives), camera lens + HFOV override, px/mm, settle time, rules config, σ per player, data export/import, about/privacy.
 - **Markers:** printable page.
 
 ---
@@ -568,4 +578,4 @@ settings:     key
 4. **iOS Safari camera quirks:** no orientation lock, `getUserMedia` resolution negotiation, thermal throttling over long sessions. Mitigations: an adaptive analysis rate and a thermal "eco mode" toggle.
 5. **OpenCV 5.0.0 is a new major version.** If a blocking bug appears, fall back to `@techstark/opencv-js@4.12.0-release.1` (ArUco to be re-verified) or js-aruco2 for markers.
 6. **Practice-stroke / bystander false shots:** covered by the no-change filter and the free-motion rule. Residual errors are fixed with "not a shot".
-7. **Open:** WPA-style "any pocket" rules are the default; is a local bar-rules variant needed (e.g. 8 on the break wins, scratch on the 8 loses but the 8 is spotted)? Make it configurable and confirm defaults with the user.
+7. **Rules (confirmed):** WPA World Standard 8-ball, adapted for no called shots (any legally pocketed ball counts, any pocket for the 8). The variant switches in `RulesConfig` stay, but the defaults are WPA.
