@@ -8,6 +8,8 @@ import { PlayersScreen } from '../screens/players/PlayersScreen.tsx';
 import { NewSessionScreen } from '../screens/session/NewSessionScreen.tsx';
 import { PlayScreen } from '../screens/play/PlayScreen.tsx';
 import { SimScreen } from '../screens/sim/SimScreen.tsx';
+import { ReviewScreen } from '../screens/review/ReviewScreen.tsx';
+import { StatsScreen } from '../screens/stats/StatsScreen.tsx';
 import { SettingsScreen } from '../screens/settings/SettingsScreen.tsx';
 import { usePlayers } from './stores/players.ts';
 import { useSession } from './stores/session.ts';
@@ -18,6 +20,8 @@ const router = createBrowserRouter([
   { path: '/sim', element: <SimScreen /> },
   { path: '/new', element: <NewSessionScreen /> },
   { path: '/play', element: <PlayScreen /> },
+  { path: '/stats', element: <StatsScreen /> },
+  { path: '/review', element: <ReviewScreen /> },
   { path: '/players', element: <PlayersScreen /> },
   { path: '/settings', element: <SettingsScreen /> },
   { path: '/markers', element: <MarkersScreen /> },
