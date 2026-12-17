@@ -6,11 +6,14 @@ import { whenCvReady } from './cv/ready.ts';
 import { probeCapabilities } from './cv/selfTest.ts';
 import type { CvModule } from './cv/types.ts';
 import type { FrameImage, VisionCommand, VisionEvent } from './protocol.ts';
+import { LiveSession } from './live/liveSession.ts';
 import { VisionSession } from './session.ts';
 
 declare const self: DedicatedWorkerGlobalScope & { cv?: unknown };
 
 let session: VisionSession | null = null;
+let live: LiveSession | null = null;
+let cvModule: CvModule | null = null;
 
 function post(ev: VisionEvent, transfer: Transferable[] = []): void {
   self.postMessage(ev, transfer);
@@ -38,6 +41,7 @@ async function init(opencvUrl: string): Promise<void> {
   }
   try {
     const cv: CvModule = await whenCvReady(self.cv ?? (globalThis as { cv?: unknown }).cv);
+    cvModule = cv;
     session = new VisionSession(cv);
     post({ type: 'ready', caps: probeCapabilities(cv), initMs: performance.now() - t0 });
   } catch (err) {
@@ -89,6 +93,29 @@ function handle(cmd: Exclude<VisionCommand, { type: 'init' }>, s: VisionSession)
       post({ type: 'verification', requestId: cmd.requestId, result });
       return;
     }
+    case 'startLive': {
+      if (!cvModule) throw new Error('vision worker not initialised');
+      if (live) live.start(cmd.options);
+      else live = new LiveSession(cvModule, s, cmd.options);
+      post({ type: 'configured', requestId: cmd.requestId });
+      return;
+    }
+    case 'setLivePrior':
+      if (!live) throw new Error('live tracking not started');
+      live.setPrior(cmd.prior, cmd.offTable);
+      post({ type: 'configured', requestId: cmd.requestId });
+      return;
+    case 'liveFrame': {
+      if (!live) throw new Error('live tracking not started');
+      const result = live.frame(toImageData(cmd.image), cmd.timestamp);
+      post({ type: 'live', requestId: cmd.requestId, result });
+      return;
+    }
+    case 'stopLive':
+      live?.dispose();
+      live = null;
+      post({ type: 'configured', requestId: cmd.requestId });
+      return;
   }
 }
 

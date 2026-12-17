@@ -339,6 +339,21 @@ describe('replayRack: corrections', () => {
     ]);
   });
 
+  it('Phase 6 aim measurement passes through to the shot facts', () => {
+    const aim = {
+      firstObjectBallId: 2 as const,
+      directionRad: 0.3,
+      inferredPocketId: 'footLeft' as const,
+      aimErrorDeg: -0.8,
+      cutAngleRad: 0.4,
+      cueDistance: 600,
+      firstContactBallId: 2 as const,
+    };
+    const r = replayRack(singles, play([{ pot: [1] }, { pot: [2], aim }]), ctx('singles'));
+    expect(r.shots[0]?.aim).toBeNull();
+    expect(r.shots[1]?.aim).toEqual(aim);
+  });
+
   it('Phase 6 first contact: wrong ball first and no contact are fouls; a foul correction overrides', () => {
     const wrong = replayRack(
       singles,

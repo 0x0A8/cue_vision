@@ -86,6 +86,8 @@ export function CalibrateScreen() {
     const run = async (): Promise<void> => {
       await visionClient.configure(config);
       await visionClient.resetCalibration();
+      // Results from the previous configuration (other lens / table size) are stale.
+      setResult(null);
       while (!ctl.stop) {
         const t0 = performance.now();
         const el = videoRef.current;
@@ -229,6 +231,24 @@ export function CalibrateScreen() {
                     { value: 'ultraWide', label: '0.5×' },
                   ]}
                   onChange={chooseLens}
+                />
+              </div>
+              <div className={s.row}>
+                <span className={s.label}>Table</span>
+                <Segmented
+                  label="Table size"
+                  value={settings.tableSize}
+                  options={[
+                    { value: '7ft', label: '7 ft' },
+                    { value: '8ft', label: '8 ft' },
+                    { value: '9ft', label: '9 ft' },
+                    ...(settings.tableSize === 'custom'
+                      ? [{ value: 'custom' as const, label: 'Custom' }]
+                      : []),
+                  ]}
+                  onChange={(v) => {
+                    update({ tableSize: v });
+                  }}
                 />
               </div>
               {note !== null && <p className={s.note}>{note}</p>}

@@ -10,7 +10,10 @@ export interface CvMat {
   readonly data32F: Float32Array;
   readonly data16S: Int16Array;
   readonly data16U: Uint16Array;
+  readonly data64F: Float64Array;
   roi(rect: CvRect): CvMat;
+  setTo(value: CvScalar, mask?: CvMat): CvMat;
+  convertTo(dst: CvMat, rtype: number, alpha?: number, beta?: number): void;
   copyTo(dst: CvMat): void;
   type(): number;
   channels(): number;
@@ -56,13 +59,23 @@ export interface CvArucoDetector extends CvDeletable {
 
 export interface CvModule {
   readonly CV_8UC1: number;
+  readonly CV_8UC3: number;
   readonly CV_8UC4: number;
+  readonly CV_32S: number;
+  readonly CV_32F: number;
   readonly CV_16SC2: number;
   readonly CV_16UC1: number;
   readonly CV_32FC1: number;
   readonly CV_32FC2: number;
   readonly COLOR_RGBA2GRAY: number;
   readonly COLOR_RGBA2RGB: number;
+  readonly MORPH_OPEN: number;
+  readonly MORPH_CLOSE: number;
+  readonly MORPH_ELLIPSE: number;
+  readonly HOUGH_GRADIENT: number;
+  /** Absent from some builds; fall back to HOUGH_GRADIENT. */
+  readonly HOUGH_GRADIENT_ALT?: number;
+  readonly BORDER_REPLICATE: number;
   readonly INTER_LINEAR: number;
   readonly INTER_AREA: number;
   readonly BORDER_CONSTANT: number;
@@ -75,6 +88,7 @@ export interface CvModule {
   Rect: new (x: number, y: number, w: number, h: number) => CvRect;
   Scalar: new (...v: number[]) => CvScalar;
   Size: new (w: number, h: number) => CvSize;
+  Point: new (x: number, y: number) => object;
   getBuildInformation(): string;
   matFromImageData(img: CvImageDataLike): CvMat;
   matFromArray(rows: number, cols: number, type: number, data: ArrayLike<number>): CvMat;
@@ -96,6 +110,58 @@ export interface CvModule {
     interpolation: number,
     borderMode: number,
     borderValue: CvScalar,
+  ): void;
+  bitwise_and(a: CvMat, b: CvMat, dst: CvMat, mask?: CvMat): void;
+  medianBlur(src: CvMat, dst: CvMat, ksize: number): void;
+  boxFilter(
+    src: CvMat,
+    dst: CvMat,
+    ddepth: number,
+    ksize: CvSize,
+    anchor: object,
+    normalize: boolean,
+    borderType: number,
+  ): void;
+  getStructuringElement(shape: number, ksize: CvSize): CvMat;
+  morphologyEx(src: CvMat, dst: CvMat, op: number, kernel: CvMat): void;
+  /** Returns the number of labels (background included). stats: CV_32S n×5, centroids: CV_64F n×2. */
+  connectedComponentsWithStats(
+    image: CvMat,
+    labels: CvMat,
+    stats: CvMat,
+    centroids: CvMat,
+    connectivity: number,
+    ltype: number,
+  ): number;
+  filter2D(
+    src: CvMat,
+    dst: CvMat,
+    ddepth: number,
+    kernel: CvMat,
+    anchor: object,
+    delta: number,
+    borderType: number,
+  ): void;
+  warpAffine(
+    src: CvMat,
+    dst: CvMat,
+    M: CvMat,
+    dsize: CvSize,
+    flags: number,
+    borderMode: number,
+    borderValue: CvScalar,
+  ): void;
+  /** circles: CV_32FC3 1×n (x, y, r). */
+  HoughCircles(
+    image: CvMat,
+    circles: CvMat,
+    method: number,
+    dp: number,
+    minDist: number,
+    param1: number,
+    param2: number,
+    minRadius: number,
+    maxRadius: number,
   ): void;
   getPredefinedDictionary(dict: number): CvDeletable;
   generateImageMarker(

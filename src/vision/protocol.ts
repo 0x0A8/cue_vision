@@ -32,6 +32,17 @@ import type { VerificationResult, VerifyStatus } from './calib/verify.ts';
 import type { CvCapabilities } from './cv/selfTest.ts';
 import type { Intrinsics, Pixel, Pose, Vec3 } from './rectify/cameraModel.ts';
 import type { CalibrationConfig, CalibrationResult } from './session.ts';
+import type { BallId, TableState } from '../engine/types.ts';
+import type {
+  BallDetection,
+  LiveEventKind,
+  LiveFrameResult,
+  LiveOptions,
+  LiveSnapshot,
+  MotionState,
+  ShotTracking,
+  SnapshotResult,
+} from './live/types.ts';
 
 /** A camera frame: an ImageBitmap (transfer it) or ImageData. */
 export type FrameImage = ImageBitmap | ImageData;
@@ -65,7 +76,26 @@ export type VisionCommand =
       readonly pxPerMm?: number;
     }
   /** Re-verify the active calibration (SPEC §6.3). Reply: `verification`. */
-  | { readonly type: 'verify'; readonly requestId: number; readonly image: FrameImage };
+  | { readonly type: 'verify'; readonly requestId: number; readonly image: FrameImage }
+  /** Start (or restart) live tracking: resets the motion FSM. Reply: `configured`. */
+  | { readonly type: 'startLive'; readonly requestId: number; readonly options: LiveOptions }
+  /** Replace the identification prior after a user correction, without resetting motion. Reply: `configured`. */
+  | {
+      readonly type: 'setLivePrior';
+      readonly requestId: number;
+      readonly prior: TableState | null;
+      readonly offTable: readonly BallId[];
+    }
+  /** One live camera frame. Reply: `live`. */
+  | {
+      readonly type: 'liveFrame';
+      readonly requestId: number;
+      readonly image: FrameImage;
+      /** Capture time, ms (performance.now() or epoch; only differences are used). */
+      readonly timestamp: number;
+    }
+  /** Stop live tracking and free its buffers. Reply: `configured`. */
+  | { readonly type: 'stopLive'; readonly requestId: number };
 
 export type VisionEvent =
   | { readonly type: 'ready'; readonly caps: CvCapabilities; readonly initMs: number }
@@ -83,9 +113,18 @@ export type VisionEvent =
       readonly x0: number;
       readonly y0: number;
     }
-  | { readonly type: 'verification'; readonly requestId: number; readonly result: VerificationResult };
+  | { readonly type: 'verification'; readonly requestId: number; readonly result: VerificationResult }
+  | { readonly type: 'live'; readonly requestId: number; readonly result: LiveFrameResult };
 
 export type {
+  BallDetection,
+  LiveEventKind,
+  LiveFrameResult,
+  LiveOptions,
+  LiveSnapshot,
+  MotionState,
+  ShotTracking,
+  SnapshotResult,
   CalibIssue,
   CalibrationConfig,
   CalibrationOverlay,

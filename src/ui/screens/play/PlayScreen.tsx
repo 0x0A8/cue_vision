@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import {
   executeShot,
   mulberry32,
@@ -27,12 +27,16 @@ import { Ball } from '../../table/Ball.tsx';
 import type { TableOverlay } from '../../table/Overlays.tsx';
 import { TableSvg, type TableBall } from '../../table/TableSvg.tsx';
 import { useAnimatedBalls } from '../../table/useAnimatedBalls.ts';
+import { useWakeLock } from '../../camera/wakeLock.ts';
 import { useBallDrag } from '../../table/useBallDrag.ts';
 import { useRecommendations } from '../sim/useRecommendations.ts';
 import { legalTargets } from '../sim/simRules.ts';
 import { CorrectSheet } from './CorrectSheet.tsx';
 import { modeForShooter, rackStatus } from './gameMode.ts';
 import { NextRackCard } from './NextRackCard.tsx';
+import { LivePip } from './LivePip.tsx';
+import { liveAction, looksLikeNewRack, lowConfidenceIds } from './liveRules.ts';
+import { statusLabel, statusTone, useLiveVision } from './useLiveVision.ts';
 import s from './PlayScreen.module.css';
 
 const ALL_IDS: readonly BallId[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
@@ -59,6 +63,7 @@ export function PlayScreen() {
   const [menu, setMenu] = useState(false);
   const [seed, setSeed] = useState(() => Date.now() % 100000);
   const [note, setNote] = useState<string | null>(null);
+  const [pipOpen, setPipOpen] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const draft = edit !== null && edit.base === rest ? edit.state : null;
@@ -114,10 +119,56 @@ export function PlayScreen() {
   const { recs, pending } = useRecommendations(drag === null ? recInput : null);
   const rec = recs[0];
 
+  const camera = sess.source === 'camera';
+  const restOffTable = useMemo(
+    () => ALL_IDS.filter((id) => rest === null || !rest.balls.some((b) => b.id === id)),
+    [rest],
+  );
+  const live = useLiveVision({
+    enabled: camera && session !== null,
+    deviceId: settings.cameraDeviceId,
+    settleMs: settings.settleMs,
+    prior: rest,
+    offTable: restOffTable,
+    onSnapshot: (snap) => {
+      const st = useSession.getState();
+      const cur = st.rest;
+      const now = st.session === null ? null : currentRack(st.session);
+      if (cur === null || now === null) return;
+      const a = liveAction(snap, { rackFinished: now.result.state.finished, rest: cur });
+      if (a.type === 'ignore') return;
+      setAnimate(true);
+      if (a.type === 'draft') {
+        setEdit({ base: cur, state: a.table });
+        setNote(a.note);
+        return;
+      }
+      setEdit(null);
+      if (a.type === 'observe') {
+        st.observe(a.table, a.tracking);
+        setNote(a.note);
+      } else {
+        st.setRest(a.table);
+        if (a.note !== null) setNote(a.note);
+      }
+    },
+  });
+  useWakeLock(camera);
+  const lowIds = useMemo(() => {
+    const snapTable = live.lastSnapshot?.table;
+    return snapTable !== undefined && shown.balls === snapTable.balls
+      ? new Set(lowConfidenceIds(live.lastSnapshot))
+      : new Set<BallId>();
+  }, [live.lastSnapshot, shown.balls]);
+
   const animated = useAnimatedBalls(shown.balls, animate);
   const balls: TableBall[] = useMemo(
-    () => animated.map((b) => (drag !== null && b.id === drag.id ? { ...b, ...drag.pos } : b)),
-    [animated, drag],
+    () =>
+      animated.map((b) => {
+        const moved = drag !== null && b.id === drag.id ? { ...b, ...drag.pos } : b;
+        return lowIds.has(b.id) ? { ...moved, confidence: 0.4 } : moved;
+      }),
+    [animated, drag, lowIds],
   );
 
   if (session === null || rack === null || rs === null || rest === null) {
@@ -161,7 +212,7 @@ export function PlayScreen() {
     setNote(
       `${potted.length > 0 ? `Potted ${potted.join(', ')}` : 'Missed'}${out.scratched ? ' · scratch' : ''}`,
     );
-    sess.observe(out.after, out.firstContact);
+    sess.observe(out.after, { firstContactBallId: out.firstContact });
   };
 
   const breakShot = (): void => {
@@ -219,8 +270,16 @@ export function PlayScreen() {
             {...(settings.feltColor !== null ? { felt: settings.feltColor } : {})}
             title="Live table"
             svgRef={svgRef}
-            {...(sess.source === 'sim' && !rs.finished ? { onBallPointerDown } : {})}
+            {...(!rs.finished ? { onBallPointerDown } : {})}
           />
+          {camera && (
+            <LivePip
+              videoRef={live.videoRef}
+              frame={live.frame}
+              snapshot={live.lastSnapshot}
+              open={pipOpen}
+            />
+          )}
           {proposal !== null && (
             <NextRackCard
               key={rack.setup.rackId}
@@ -231,7 +290,11 @@ export function PlayScreen() {
               onConfirm={(breakerId) => {
                 setAnimate(false);
                 setNote(null);
-                sess.confirmNextRack(rackedState(table), { breakerId });
+                const snap = live.lastSnapshot;
+                const racked =
+                  camera && snap !== null && looksLikeNewRack(snap) ? snap.table : rackedState(table);
+                sess.confirmNextRack(racked, { breakerId });
+                if (camera) live.restart();
               }}
               onRespot={
                 proposal.reRackOf !== null
@@ -243,7 +306,7 @@ export function PlayScreen() {
             />
           )}
         </div>
-        {sess.source === 'sim' && (
+        {!rs.finished && (
           <div className={s.tray}>
             <span className={s.trayLabel}>Off table</span>
             {offTable.map((id) => (
@@ -286,6 +349,33 @@ export function PlayScreen() {
             ⋯
           </Button>
         </header>
+        {camera && (
+          <div className={s.liveRow}>
+            <span className={s.pill} data-tone={statusTone(live.status)}>
+              {statusLabel(live.status)}
+            </span>
+            {live.fps !== null && <span className={s.fps}>{live.fps.toFixed(0)} fps</span>}
+            <Button
+              size="s"
+              variant="ghost"
+              active={pipOpen}
+              onClick={() => {
+                setPipOpen((o) => !o);
+              }}
+            >
+              Cam
+            </Button>
+          </div>
+        )}
+        {camera && live.status.kind === 'noCalibration' && (
+          <p className={s.msg}>
+            The camera is not calibrated. <Link to="/calibrate">Calibrate</Link> first, then come
+            back.
+          </p>
+        )}
+        {camera && live.status.kind === 'error' && (
+          <p className={s.msg}>{live.status.message}</p>
+        )}
         {shooterId !== null && (
           <NowShooting
             name={nameOf(shooterId)}
@@ -313,9 +403,9 @@ export function PlayScreen() {
           />
         )}
         {note !== null && <p className={s.msg}>{note}</p>}
-        {sess.source === 'sim' && !rs.finished && (
+        {!rs.finished && (
           <div className={s.actions}>
-            {breakCard !== null ? (
+            {camera ? null : breakCard !== null ? (
               <Button variant="primary" disabled={dirty} onClick={breakShot}>
                 Break
               </Button>

@@ -244,7 +244,7 @@ export function replayRack(
       wonRack,
       lostRack,
       sigmaAtShotDeg: sigma(shooter),
-      aim: null,
+      aim: obs.aim ?? null,
       predictedNext: next,
     });
 

@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "thresholds": {
+    "blackL": 22,
+    "blackC": 14,
+    "whiteC": 16
+  },
+  "pattern": {
+    "cue": {
+      "fWhite": {
+        "a": 4.2602,
+        "b": 0.3
+      },
+      "fBlack": {
+        "a": 0.3,
+        "b": 3.9105
+      },
+      "fColoredAnnulus": {
+        "a": 0.3,
+        "b": 8.1473
+      }
+    },
+    "solid": {
+      "fWhite": {
+        "a": 0.8308,
+        "b": 8.4706
+      },
+      "fBlack": {
+        "a": 0.3,
+        "b": 3.9194
+      },
+      "fColoredAnnulus": {
+        "a": 16.5394,
+        "b": 1.8116
+      }
+    },
+    "stripe": {
+      "fWhite": {
+        "a": 3.146,
+        "b": 2.2607
+      },
+      "fBlack": {
+        "a": 0.3,
+        "b": 4.1354
+      },
+      "fColoredAnnulus": {
+        "a": 10.4061,
+        "b": 14.7669
+      }
+    },
+    "eight": {
+      "fWhite": {
+        "a": 2.9131,
+        "b": 8.121
+      },
+      "fBlack": {
+        "a": 6.7499,
+        "b": 2.5377
+      },
+      "fColoredAnnulus": {
+        "a": 0.3717,
+        "b": 5.2487
+      }
+    }
+  },
+  "colour": {
+    "yellow": {
+      "hue": 1.5658,
+      "kappa": 60,
+      "lMean": 84.4355,
+      "lSigma": 5.422,
+      "cMean": 64.2098,
+      "cSigma": 11.0188
+    },
+    "blue": {
+      "hue": -1.2603,
+      "kappa": 54.7138,
+      "lMean": 42.5097,
+      "lSigma": 8.8807,
+      "cMean": 43.3305,
+      "cSigma": 7.6825
+    },
+    "red": {
+      "hue": 0.4919,
+      "kappa": 60,
+      "lMean": 50.8022,
+      "lSigma": 6.6006,
+      "cMean": 57.0919,
+      "cSigma": 8.7899
+    },
+    "purple": {
+      "hue": -0.8838,
+      "kappa": 60,
+      "lMean": 38.0169,
+      "lSigma": 8.8361,
+      "cMean": 44.0855,
+      "cSigma": 7.7435
+    },
+    "orange": {
+      "hue": 0.8654,
+      "kappa": 60,
+      "lMean": 65.0456,
+      "lSigma": 4.2827,
+      "cMean": 57.2578,
+      "cSigma": 10.0204
+    },
+    "green": {
+      "hue": 2.6796,
+      "kappa": 60,
+      "lMean": 48.3824,
+      "lSigma": 5.513,
+      "cMean": 37.0667,
+      "cSigma": 5.6516
+    },
+    "maroon": {
+      "hue": 0.384,
+      "kappa": 60,
+      "lMean": 32.7825,
+      "lSigma": 4.7327,
+      "cMean": 34.0389,
+      "cSigma": 5
+    }
+  },
+  "neutralColourLogLik": -5.2607,
+  "colourMinSamples": 20,
+  "colourWeight": 1,
+  "unknownCost": 12,
+  "confidenceKappa": 2,
+  "lambdaDistance": 0.02
+}
