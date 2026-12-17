@@ -246,7 +246,7 @@ describe('recommend', () => {
         expect(recs[j - 1]?.score ?? 0).toBeGreaterThanOrEqual(recs[j]?.score ?? 0);
       }
     }
-  });
+  }, 30_000); // ~7 s under coverage on CI runners
 
   it('recommends a full rack in under 150 ms', () => {
     const state = randomRack(mulberry32(4242), ALL);
