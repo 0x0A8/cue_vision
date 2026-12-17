@@ -7,6 +7,7 @@ export * from './table/pockets.ts';
 export * from './table/cushions.ts';
 export * from './table/diamonds.ts';
 export * from './table/landmarks.ts';
+export * from './table/markers.ts';
 export * from './table/rack.ts';
 export * from './table/placement.ts';
 export * from './make/index.ts';

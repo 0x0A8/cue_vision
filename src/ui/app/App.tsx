@@ -4,6 +4,7 @@ import { RotateOverlay } from '../components/RotateOverlay.tsx';
 import { UpdateToast } from '../components/UpdateToast.tsx';
 import { HomeScreen } from '../screens/home/HomeScreen.tsx';
 import { MarkersScreen } from '../screens/markers/MarkersScreen.tsx';
+import { CalibrateScreen } from '../screens/calibrate/CalibrateScreen.tsx';
 import { PlayersScreen } from '../screens/players/PlayersScreen.tsx';
 import { NewSessionScreen } from '../screens/session/NewSessionScreen.tsx';
 import { PlayScreen } from '../screens/play/PlayScreen.tsx';
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
   { path: '/players', element: <PlayersScreen /> },
   { path: '/settings', element: <SettingsScreen /> },
   { path: '/markers', element: <MarkersScreen /> },
+  { path: '/calibrate', element: <CalibrateScreen /> },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);
 
