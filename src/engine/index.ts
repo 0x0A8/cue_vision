@@ -11,6 +11,7 @@ export * from './table/rack.ts';
 export * from './table/placement.ts';
 export * from './make/index.ts';
 export * from './records.ts';
+export * from './stats/index.ts';
 export * from './physics/index.ts';
 export * from './recommend/index.ts';
 export * from './sim/index.ts';
