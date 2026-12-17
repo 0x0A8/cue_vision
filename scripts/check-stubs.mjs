@@ -1,6 +1,6 @@
 // Fails if shipped code contains a stub marker that is not tracked in docs/TODO.md.
 // Convention: mark any temporary/stubbed code with `TODO(stub:T-123)` and add "T-123" to TODO.md.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const roots = ['src', 'tools'];
@@ -24,7 +24,7 @@ function walk(dir) {
     }
   }
 }
-for (const r of roots) walk(r);
+for (const r of roots) if (existsSync(r)) walk(r);
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
