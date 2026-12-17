@@ -56,13 +56,13 @@
 
 .menu {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 5px;
 }
 .tile {
   display: grid;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 1px;
+  padding: 7px 10px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-m);
   background: var(--panel);
@@ -80,7 +80,7 @@
 .tileLabel {
   font-family: var(--font-num);
   font-weight: 700;
-  font-size: 17px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -88,7 +88,7 @@
   color: var(--cyan);
 }
 .tileHint {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;

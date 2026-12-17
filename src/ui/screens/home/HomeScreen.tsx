@@ -7,7 +7,8 @@ import { startVision } from '../../app/vision.ts';
 import { Panel } from '../../components/Panel.tsx';
 import { StatusRow } from '../../components/StatusRow.tsx';
 import { TableSvg } from '../../table/TableSvg.tsx';
-import { MENU } from './menu.ts';
+import { useSession } from '../../app/stores/session.ts';
+import { MENU, type MenuEntry } from './menu.ts';
 import { previewLayout } from './previewLayout.ts';
 import styles from './HomeScreen.module.css';
 
@@ -17,6 +18,13 @@ export function HomeScreen() {
   const spec = useSettings((st) => st.table);
   const { balls, overlay, geometry } = useMemo(() => previewLayout(spec), [spec]);
   const visionStatus = useSystemStore((s) => s.vision);
+  const hasSession = useSession((s) => s.session !== null);
+  const tiles: readonly MenuEntry[] = hasSession
+    ? [
+        { to: '/play', label: 'Resume', hint: 'Back to the table', primary: true },
+        ...MENU.map((m) => ({ ...m, primary: false })),
+      ]
+    : MENU;
   const [checks, setChecks] = useState<DeviceCheck[]>([]);
 
   useEffect(() => {
@@ -47,7 +55,7 @@ export function HomeScreen() {
           <TableSvg spec={spec} balls={balls} overlay={overlay} title="Table renderer preview" />
         </div>
         <nav className={styles.menu}>
-          {MENU.map((m) => (
+          {tiles.map((m) => (
             <Link
               key={m.to}
               to={m.to}

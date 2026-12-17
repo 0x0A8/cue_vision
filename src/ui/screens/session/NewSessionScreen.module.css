@@ -1,0 +1,66 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.chip[data-on] {
+  border-color: var(--cyan);
+  background: rgba(34, 230, 255, 0.1);
+}
+.chip[data-spin] {
+  border-color: var(--pc, var(--cyan));
+  box-shadow: 0 0 14px var(--pc, var(--cyan));
+}
+.order {
+  font-size: 13px;
+  color: var(--cyan);
+}
+.addRow {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.addRow > input {
+  flex: 1;
+  min-width: 0;
+}
+.hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: 4px 0;
+}
+.label {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.value {
+  font-size: 16px;
+  margin: 0;
+}
+.errors {
+  color: var(--warning);
+  font-size: 12px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+}

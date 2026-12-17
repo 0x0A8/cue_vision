@@ -1,0 +1,36 @@
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in oklab, var(--pc) 55%, transparent);
+  border-radius: var(--radius-m);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--pc) 22%, transparent), transparent);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pc);
+  box-shadow: 0 0 10px var(--pc);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.label {
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.name {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  margin-left: auto;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
